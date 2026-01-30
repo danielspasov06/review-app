@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Review app
 
-## Getting Started
+Ingests customer reviews, forwards them to an n8n workflow for sentiment analysis, and displays the live sentiment summary with the latest reviews.
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router)
+- Supabase (Postgres + API)
+- n8n (sentiment workflow)
+
+## Setup
+
+1. Install dependencies
+
+```bash
+npm install
+```
+
+2. Create a local env file
+
+```bash
+cp .env.example .env.local
+```
+
+3. Fill in the variables in `.env.local`
+
+```
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+N8N_WEBHOOK_URL=your_n8n_webhook_url
+```
+
+4. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## API
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### POST /api/reviews
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Receives a review, performs basic preprocessing, and forwards it to the n8n webhook. On success, the dashboard cache is revalidated.
 
-## Learn More
+**Request body**
 
-To learn more about Next.js, take a look at the following resources:
+```json
+{
+  "reviewDate": "2026-01-30",
+  "userEmail": "sam@example.com",
+  "reviewText": "The onboarding is fast and the support team is helpful."
+}
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Example request**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+curl -X POST http://localhost:3000/api/reviews \
+  -H "Content-Type: application/json" \
+  -d '{"reviewDate":"2026-01-30","userEmail":"sam@example.com","reviewText":"The onboarding is fast and the support team is helpful."}'
+```
 
-## Deploy on Vercel
+## Supabase schema
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See `supabase/migrations/20260130_create_schema.sql` for the tables and policies used by the app.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- The n8n webhook URL is a placeholder until the workflow is ready.
+- The dashboard always reads the latest sentiment summary and reviews from Supabase.

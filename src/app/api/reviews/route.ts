@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 type ReviewPayload = {
@@ -87,6 +88,8 @@ export async function POST(request: Request) {
       { status: 502 }
     );
   }
+
+  revalidatePath("/");
 
   return NextResponse.json({ ok: true }, { status: 200 });
 }
