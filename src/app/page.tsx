@@ -1,3 +1,4 @@
+import ReviewForm from "@/components/review-form";
 import { getSupabaseClient } from "@/lib/supabase";
 
 type Review = {
@@ -164,6 +165,10 @@ export default async function Home() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="grid gap-6">
+          <ReviewForm />
         </section>
 
         <section className="flex flex-col gap-6">
